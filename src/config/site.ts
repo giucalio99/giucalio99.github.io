@@ -13,11 +13,13 @@ export const site = {
   // --- Identità -------------------------------------------------
   name: "Giuseppe Caliò", // TODO: verifica nome/cognome (accenti!)
   initials: "GC",
-  role: "POSTDOCTORAL RESERACHER", // mostrato sotto il nome nell'header
-  shortAffiliation: "PostDoc, MOX - Polimi", // mostrato sotto il nome nell'header
+  //role: "POSTDOCTORAL RESERACHER", // mostrato sotto il nome nell'header
+  //shortAffiliation: "PostDoc, MOX - Polimi", // mostrato sotto il nome nell'header
+  role:"PhD Student", // mostrato sotto il nome nell'header
+  shortAffiliation: "PhD Student, MOX - Polimi", // mostrato sotto il nome nell'header
   affiliation: "MOX, Department of Mathematics, Politecnico di Milano",
   address: "Via Edoardo Bonardi 9, 20133 Milano, Italy",
-  description: "TODO: una frase che descrive te e il tuo lavoro (usata per i motori di ricerca).",
+  description: "PhD Student at Politecnico di Milano working on ion propulsion, plasma modelling and high performance computing",
 
   // --- Contatti -------------------------------------------------
   email: "giuseppe.calio@polimi.it", // TODO
@@ -41,7 +43,7 @@ export const site = {
 
   // Un elemento = un paragrafo. I link si scrivono in HTML: <a href="URL">testo</a>
   heroBio: [
-`I am a postdoctoral researcher at
+`I am a PhD student at
 <a href="https://www.polimi.it/">Politecnico di Milano</a>,
 working at <a href="https://mox.polimi.it/">MOX</a>,
 the Laboratory for Modeling and Scientific Computing of the
