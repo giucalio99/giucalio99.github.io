@@ -35,6 +35,11 @@ import { url } from "../lib/url";
         </div>
       </div>
     </div>
+    <div class="hero-bio relative border-t border-hero-fg/15 px-10 md:px-16 py-10 flex flex-col gap-4">
+      {site.heroBio.map((p) => (
+        <p class="text-base md:text-lg leading-relaxed text-hero-fg/80 max-w-4xl" set:html={p} />
+      ))}
+    </div>
     <div class="relative border-t border-hero-fg/15 px-10 md:px-16 py-4 flex flex-wrap gap-x-10 gap-y-2">
       {site.heroMeta.map((m) => (
         <p class="text-xs font-mono uppercase tracking-wider opacity-60">

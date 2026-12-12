@@ -12,6 +12,7 @@ export interface Publication {
   doi?: string;
   url?: string;
   label: string; // Journal / Conference / Preprint / ...
+  keywords: string[];
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -100,6 +101,7 @@ export function parseBibtex(source: string): Publication[] {
       doi: f.doi,
       url: f.url ?? (f.doi ? `https://doi.org/${f.doi}` : undefined),
       label: f.type ?? TYPE_LABELS[entryType] ?? "Other",
+      keywords: (f.keywords ?? "").split(/[,;]/).map((k) => k.trim().toLowerCase()).filter(Boolean),
     });
   }
   return pubs.sort((a, b) => b.year.localeCompare(a.year));

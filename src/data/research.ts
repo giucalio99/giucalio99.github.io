@@ -8,6 +8,7 @@
 export interface ResearchArea {
   id: string;
   tag: string;
+  keyword: string; // es. "ehd": usata in publications.bib -> keywords = {ehd}
   title: string;
   summary: string;
   body: string[];
@@ -19,6 +20,7 @@ export const researchAreas: ResearchArea[] = [
     id: "area-1",
     tag: "TODO tag",
     title: "TODO: Area di ricerca 1",
+    keyword: "area-1",
     summary: "TODO: descrizione breve (1-2 frasi) per la card in home.",
     body: [
       "TODO: primo paragrafo che spiega l'area di ricerca.",
@@ -29,6 +31,7 @@ export const researchAreas: ResearchArea[] = [
   {
     id: "area-2",
     tag: "TODO tag",
+    keyword: "area-2",
     title: "TODO: Area di ricerca 2",
     summary: "TODO: descrizione breve (1-2 frasi) per la card in home.",
     body: ["TODO: paragrafo che spiega l'area di ricerca."],
@@ -37,6 +40,7 @@ export const researchAreas: ResearchArea[] = [
   {
     id: "area-3",
     tag: "TODO tag",
+    keyword: "area-3",
     title: "TODO: Area di ricerca 3",
     summary: "TODO: descrizione breve (1-2 frasi) per la card in home.",
     body: ["TODO: paragrafo che spiega l'area di ricerca."],

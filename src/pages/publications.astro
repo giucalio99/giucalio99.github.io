@@ -1,46 +1,198 @@
 ---
-/** PUBLICATIONS: generate automaticamente da src/data/publications.bib, raggruppate per anno. */
+/**
+ * - Le pubblicazioni sono lette da src/data/publications.bib.
+ * - Il riquadro in alto (titolo, testo, immagine facoltativa) si configura in
+ *   src/config/site.ts → publications.
+ * - Le keyword (campo `keywords` nel .bib) corrispondono alle aree di ricerca
+ *   (campo `keyword` in src/data/research.ts). Cliccandole si filtra la lista.
+ * - La ricerca cerca in titolo, autori, rivista e anno.
+ */
 import SiteLayout from "../layouts/SiteLayout.astro";
-import PageHeader from "../components/PageHeader.astro";
 import { parseBibtex } from "../lib/bibtex";
 import { site } from "../config/site";
+import { researchAreas } from "../data/research";
+import { url } from "../lib/url";
 import bib from "../data/publications.bib?raw";
 
 const pubs = parseBibtex(bib);
 const years = [...new Set(pubs.map((p) => p.year))];
 // il tuo cognome viene evidenziato nella lista autori
 const surname = site.name.split(" ").at(-1)!;
+
+// keyword → etichetta (tag dell'area di ricerca). Keyword sconosciute: mostrate così come sono.
+const labelOf = (k: string) => researchAreas.find((a) => a.keyword.toLowerCase() === k)?.tag ?? k;
+// filtri nel riquadro: solo le aree usate da almeno una pubblicazione, nell'ordine di research.ts
+const filters = researchAreas
+  .map((a) => ({ key: a.keyword.toLowerCase(), label: a.tag, count: pubs.filter((p) => p.keywords.includes(a.keyword.toLowerCase())).length }))
+  .filter((f) => f.count > 0);
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const { title, lead, image } = site.publications;
 ---
 <SiteLayout title="Publications">
-  <PageHeader eyebrow="Publications" title="Publications"
-    lead={`${pubs.length} works — journal articles, conference papers and preprints.`} />
+  <!-- RIQUADRO: etichetta, titolo, conteggio, ricerca, filtri keyword -->
+  <section class="relative overflow-hidden rounded-3xl border border-border bg-card p-8 md:p-14 mb-16 shadow-2xl">
+    {image && (
+      <>
+        <img src={url(image)} alt="" aria-hidden="true"
+          class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-right opacity-80" />
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-card via-card/95 to-card/40"></div>
+      </>
+    )}
+    {!image && <div class="pointer-events-none absolute inset-0 gradient-radial opacity-15" aria-hidden="true"></div>}
 
-  <div class="flex flex-col gap-20">
-    {years.map((year) => (
-      <section class="grid md:grid-cols-[10rem_1fr] gap-8">
-        <h2 class="font-serif text-6xl gradient-text md:sticky md:top-8 h-fit">{year}</h2>
-        <ol class="flex flex-col gap-4">
-          {pubs.filter((p) => p.year === year).map((p) => (
-            <li class="card-hover rounded-2xl border border-border bg-card/40 p-6">
-              <span class="rounded-full border border-primary/40 px-3 py-1 text-xs uppercase tracking-wider text-primary">{p.label}</span>
-              <h3 class="font-serif text-2xl leading-snug mt-3">{p.title}</h3>
-              <p class="mt-2 text-sm text-muted-foreground">
-                {p.authors.map((a, i) => (
-                  <>
-                    <span class:list={[a.includes(surname) && "text-foreground font-medium underline decoration-primary/60 underline-offset-4"]}>{a}</span>{i < p.authors.length - 1 && ", "}
-                  </>
-                ))}
-              </p>
-              {p.venue && <p class="mt-1 text-sm italic text-muted-foreground">{p.venue}</p>}
-              {p.url && (
-                <a href={p.url} target="_blank" rel="noreferrer" class="mt-4 inline-flex link-underline text-sm text-primary">
-                  {p.doi ? `DOI ${p.doi}` : "Link"} →
-                </a>
-              )}
-            </li>
+    <div class="relative z-10 max-w-2xl">
+      <div class="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-primary mb-4">
+        <span class="size-1.5 rounded-full bg-primary animate-pulse"></span>
+        <span>Publications</span>
+        <span class="text-muted-foreground">· <span id="pub-count">{plural(pubs.length, "work", "works")}</span></span>
+      </div>
+
+      <h1 class="font-serif text-4xl md:text-5xl tracking-tight">{title}</h1>
+      <p class="mt-4 text-base text-muted-foreground leading-relaxed">{lead}</p>
+
+      <div class="mt-6">
+        <label for="pub-search" class="sr-only">Search publications</label>
+        <input id="pub-search" type="search" autocomplete="off"
+          placeholder="Search by title, author, journal or year…"
+          class="w-full rounded-full border border-border bg-background/60 px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground backdrop-blur focus:outline-none focus:ring-2 focus:ring-primary/60" />
+      </div>
+
+      {filters.length > 0 && (
+        <div class="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter by keyword">
+          <button type="button" data-filter="" aria-pressed="true" class="kw-chip">All</button>
+          {filters.map((f) => (
+            <button type="button" data-filter={f.key} aria-pressed="false" class="kw-chip">
+              {f.label} <span class="opacity-60">· {f.count}</span>
+            </button>
           ))}
-        </ol>
-      </section>
-    ))}
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- LISTA per anno -->
+  <div class="flex flex-col gap-16" id="pub-list">
+    {years.map((year) => {
+      const items = pubs.filter((p) => p.year === year);
+      return (
+        <section class="pub-year" data-year={year}>
+          <div class="flex items-baseline gap-4 mb-6">
+            <h2 class="font-serif text-6xl gradient-text">{year}</h2>
+            <span class="year-count font-mono text-xs text-muted-foreground">{plural(items.length, "entry", "entries")}</span>
+          </div>
+          <ol class="flex flex-col gap-4">
+            {items.map((p) => (
+              <li class="pub card-hover rounded-2xl border border-border bg-card/40 p-6"
+                data-keywords={p.keywords.join(" ")}
+                data-search={[p.title, p.authors.join(" "), p.venue, p.year].join(" ").toLowerCase()}>
+                <span class="rounded-full border border-primary/40 px-3 py-1 text-xs uppercase tracking-wider text-primary">{p.label}</span>
+                <h3 class="font-serif text-2xl leading-snug mt-3">{p.title}</h3>
+                <p class="mt-2 text-sm text-muted-foreground">
+                  {p.authors.map((a, i) => (
+                    <>
+                      <span class:list={[a.includes(surname) && "text-foreground font-medium underline decoration-primary/60 underline-offset-4"]}>{a}</span>{i < p.authors.length - 1 && ", "}
+                    </>
+                  ))}
+                </p>
+                <div class="mt-3 flex flex-wrap items-center gap-3 text-sm">
+                  {p.venue && <span class="italic text-foreground/80">{p.venue}</span>}
+                  {p.keywords.map((k) => (
+                    <button type="button" data-filter={k} class="kw-tag">{labelOf(k)}</button>
+                  ))}
+                  {p.url && (
+                    <a href={p.url} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 rounded-full border border-primary/40 text-primary px-3 py-1 text-xs font-medium hover:bg-primary/10 transition">
+                      {p.doi ? "DOI" : "Link"} ↗
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
+    })}
   </div>
+
+  <p id="pub-empty" class="hidden text-sm text-muted-foreground">No publications match your search.</p>
 </SiteLayout>
+
+<style is:global>
+  /* chip dei filtri nel riquadro (attiva = piena col colore primario del tema) */
+  .kw-chip {
+    border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+    color: var(--accent);
+    border-radius: 9999px;
+    padding: 0.3rem 0.85rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .kw-chip:hover { background: color-mix(in oklab, var(--accent) 12%, transparent); }
+  .kw-chip[aria-pressed="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  /* keyword sulle singole pubblicazioni */
+  .kw-tag {
+    border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+    color: var(--accent);
+    border-radius: 9999px;
+    padding: 0.2rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .kw-tag:hover { background: color-mix(in oklab, var(--accent) 12%, transparent); }
+  .kw-tag.is-active { background: color-mix(in oklab, var(--accent) 20%, transparent); }
+</style>
+
+<script>
+  // Filtro lato browser: ricerca testuale + keyword attiva.
+  const input = document.querySelector<HTMLInputElement>("#pub-search")!;
+  const items = [...document.querySelectorAll<HTMLElement>("li.pub")];
+  const years = [...document.querySelectorAll<HTMLElement>("section.pub-year")];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>(".kw-chip")];
+  const tags = [...document.querySelectorAll<HTMLButtonElement>(".kw-tag")];
+  const count = document.querySelector("#pub-count")!;
+  const empty = document.querySelector("#pub-empty")!;
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  let active = "";
+
+  function apply() {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    for (const li of items) {
+      const okText = !q || li.dataset.search!.includes(q);
+      const okKw = !active || li.dataset.keywords!.split(" ").includes(active);
+      li.hidden = !(okText && okKw);
+      if (!li.hidden) shown++;
+    }
+    for (const sec of years) {
+      const n = sec.querySelectorAll("li.pub:not([hidden])").length;
+      sec.hidden = n === 0;
+      sec.querySelector(".year-count")!.textContent = plural(n, "entry", "entries");
+    }
+    count.textContent = plural(shown, "work", "works");
+    empty.classList.toggle("hidden", shown > 0);
+    chips.forEach((c) => c.setAttribute("aria-pressed", String((c.dataset.filter ?? "") === active)));
+    tags.forEach((t) => t.classList.toggle("is-active", t.dataset.filter === active));
+  }
+
+  function setFilter(k: string) {
+    active = active === k ? "" : k; // ricliccare la stessa keyword la toglie
+    apply();
+  }
+
+  input.addEventListener("input", apply);
+  chips.forEach((c) => c.addEventListener("click", () => setFilter(c.dataset.filter ?? "")));
+  tags.forEach((t) =>
+    t.addEventListener("click", () => {
+      setFilter(t.dataset.filter!);
+      document.querySelector("#pub-search")!.scrollIntoView({ behavior: "smooth", block: "center" });
+    }),
+  );
+</script>
