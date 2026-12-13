@@ -84,7 +84,8 @@ I file con ★ sono quelli che modificherai di solito. Cerca `TODO` per trovare 
 Il sito esiste in inglese (indirizzo principale) e in italiano (`/it/…`).
 - **Tradurre un tuo testo** (in `site.ts`, `research.ts`, `news.ts`): scrivilo come `{ en: "Hello", it: "Ciao" }`.
   Una stringa semplice (`"Hello"`) vale per entrambe le lingue; se manca `it` si usa l'inglese.
-- **Non si traducono**: le pubblicazioni (`.bib`) e i corsi (`teaching.ts`), che restano nella lingua originale.
+- **Non si traducono**: le pubblicazioni (`.bib`) e, nei corsi (`teaching.ts`), titolo, corso di laurea e istituzione.
+  ▶ NUOVO: ruolo, descrizione e periodo dei corsi invece si traducono (`{ en: "Teaching Assistant", it: "Esercitatore" }`).
 - **Parole fisse** (menu, bottoni, titoli e sottotitoli delle pagine): `src/i18n/ui.ts`, sezione `en` e sezione `it`.
 - **Impostazioni** in `site.ts` → `i18n`:
   - `switchInHeader: false` nasconde la pillola EN|IT in alto; `switchInFooter: false` nasconde i pulsanti in basso;
