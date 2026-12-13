@@ -1,7 +1,8 @@
 ---
 /**
  * LAYOUT COMUNE a tutte le pagine: <head>, header con menu, footer.
- * Le voci del menu stanno in src/config/site.ts (nav).
+ * Le voci del menu stanno in src/config/site.ts (nav), le etichette in src/i18n/ui.ts.
+ * ▼ NUOVO: riceve `lang` e gestisce tasto lingua, hreflang e redirect automatico.
  */
 import "@fontsource/instrument-serif";
 import "@fontsource/instrument-serif/400-italic.css";
@@ -12,20 +13,40 @@ import "@fontsource-variable/ibm-plex-sans";
 import "../styles/global.css";
 import { site, nav } from "../config/site";
 import { url } from "../lib/url";
+import { tr, languages, logicalPath, defaultLang, otherLang, type Lang } from "../i18n/utils";
+import { t } from "../i18n/ui";
 import ThemePicker from "../components/ThemePicker.astro";
+import LangSwitch from "../components/LangSwitch.astro";
 
 interface Props {
   title?: string;
   description?: string;
+  lang?: Lang;
 }
-const { title, description = site.description } = Astro.props;
-const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
+const { title, lang = defaultLang } = Astro.props;
+const description = Astro.props.description ?? tr(site.description, lang);
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${tr(site.role, lang)}`;
 
+// pagina attiva: percorso senza base e senza prefisso lingua
+const current = logicalPath(Astro.url.pathname).replace(/\/?$/, "/");
+const isActive = (href: string) => (href === "/" ? current === "/" : current.startsWith(href));
+
+// indirizzi della stessa pagina nelle due lingue (per Google: hreflang)
+const alternates = (Object.keys(languages) as Lang[]).map((l) => ({
+  lang: l,
+  href: new URL(url(current, l), Astro.site).href,
+}));
+const { i18n } = site;
+// redirect automatico: solo sulle pagine nella lingua default
+const redirectTo = i18n.browserRedirect && lang === defaultLang ? url(current, otherLang) : null;
+
+// --- SEO: canonical, anteprima social (Open Graph) e dati strutturati -------
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(url("images/anteprima_phd.png"), Astro.site).href;
+const ogLocale = lang === "it" ? "it_IT" : "en_US";
 
 /**
-* TODO 
+* TODO
 *
 */
 const jsonLd = {
@@ -41,17 +62,12 @@ const jsonLd = {
   sameAs: site.links.map((l) => l.href),
 };
 
-// pagina attiva: confronta il percorso senza il base
-const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-const current = Astro.url.pathname.replace(base, "").replace(/\/?$/, "/") || "/";
-const isActive = (href: string) => (href === "/" ? current === "/" : current.startsWith(href));
-
 const linkBase = "px-3 py-1.5 rounded-full text-sm transition-all whitespace-nowrap";
 const linkIdle = "text-muted-foreground hover:text-foreground hover:bg-foreground/5";
 const linkOn = "text-foreground bg-foreground/10";
 ---
 <!doctype html>
-<html lang="en" data-theme={site.defaultTheme}>
+<html lang={lang} data-theme={site.defaultTheme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -59,14 +75,25 @@ const linkOn = "text-foreground bg-foreground/10";
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" href={url("favicon.svg")} type="image/svg+xml" />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={alternates.find((a) => a.lang === defaultLang)!.href} />
     <!-- applica subito il tema salvato (evita il "lampo" del tema sbagliato) -->
     <script is:inline define:vars={{ allowPick: site.showThemePicker }}>
       const saved = allowPick && localStorage.getItem("theme");
       if (saved) document.documentElement.dataset.theme = saved;
     </script>
+    <!-- ▼ NUOVO: prima visita con il browser nell'altra lingua → versione tradotta -->
+    {redirectTo && (
+      <script is:inline define:vars={{ redirectTo, other: otherLang }}>
+        if (!localStorage.getItem("lang") && (navigator.language || "").toLowerCase().startsWith(other)) {
+          location.replace(redirectTo + location.hash);
+        }
+      </script>
+    )}
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={ogLocale} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -77,44 +104,47 @@ const linkOn = "text-foreground bg-foreground/10";
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body class="min-h-screen relative overflow-x-hidden">
     <div class="pointer-events-none absolute inset-x-0 top-0 h-[60rem] bg-pattern opacity-70" aria-hidden="true"></div>
 
     <header class="relative z-30 border-b border-border">
       <div class="mx-auto max-w-7xl px-6 lg:px-10 py-5 flex items-center justify-between gap-6">
-        <a href={url("/")} class="flex items-center gap-3">
+        <a href={url("/", lang)} class="flex items-center gap-3">
           <span class="size-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground font-mono text-xs font-semibold">
             {site.initials}
           </span>
           <span class="hidden sm:block">
             <span class="block text-sm font-medium leading-none">{site.name}</span>
-            <span class="block text-xs text-muted-foreground mt-0.5">{site.shortAffiliation}</span>
+            <span class="block text-xs text-muted-foreground mt-0.5">{tr(site.shortAffiliation, lang)}</span>
           </span>
         </a>
 
         <nav class="hidden md:flex items-center gap-1" aria-label="Main">
           {nav.map((n) => (
-            <a href={url(n.href)} class:list={[linkBase, isActive(n.href) ? linkOn : linkIdle]} aria-current={isActive(n.href) ? "page" : undefined}>
-              {n.label}
+            <a href={url(n.href, lang)} class:list={[linkBase, isActive(n.href) ? linkOn : linkIdle]} aria-current={isActive(n.href) ? "page" : undefined}>
+              {t(lang, n.label)}
             </a>
           ))}
-          <a href={url(site.cvFile)} target="_blank" rel="noreferrer" class:list={[linkBase, linkIdle]}>CV</a>
+          <a href={url(site.cvFile)} target="_blank" rel="noreferrer" class:list={[linkBase, linkIdle]}>{t(lang, "nav.cv")}</a>
         </nav>
 
-        <a href={`mailto:${site.email}`} class="hidden sm:inline-flex items-center gap-2 rounded-full bg-foreground text-background text-sm font-medium px-4 py-2 hover:opacity-90 transition">
-          Get in touch <span aria-hidden="true">→</span>
-        </a>
+        <div class="flex items-center gap-3">
+          {i18n.switchInHeader && <LangSwitch lang={lang} variant="compact" />}
+          <a href={`mailto:${site.email}`} class="hidden sm:inline-flex items-center gap-2 rounded-full bg-foreground text-background text-sm font-medium px-4 py-2 hover:opacity-90 transition whitespace-nowrap">
+            {t(lang, "header.getInTouch")} <span aria-hidden="true">→</span>
+          </a>
+        </div>
       </div>
 
       <!-- menu mobile: scorrevole in orizzontale -->
       <nav class="md:hidden border-t border-border overflow-x-auto" aria-label="Main mobile">
         <div class="flex gap-1 px-4 py-2">
           {nav.map((n) => (
-            <a href={url(n.href)} class:list={[linkBase, isActive(n.href) ? linkOn : linkIdle]}>{n.label}</a>
+            <a href={url(n.href, lang)} class:list={[linkBase, isActive(n.href) ? linkOn : linkIdle]}>{t(lang, n.label)}</a>
           ))}
-          <a href={url(site.cvFile)} target="_blank" rel="noreferrer" class:list={[linkBase, linkIdle]}>CV</a>
+          <a href={url(site.cvFile)} target="_blank" rel="noreferrer" class:list={[linkBase, linkIdle]}>{t(lang, "nav.cv")}</a>
         </div>
       </nav>
     </header>
@@ -127,19 +157,20 @@ const linkOn = "text-foreground bg-foreground/10";
       <div class="mx-auto max-w-7xl px-6 lg:px-10 py-10 grid sm:grid-cols-3 gap-8 text-sm">
         <div>
           <p class="font-serif text-2xl">{site.name}</p>
-          <p class="text-muted-foreground mt-2">© {new Date().getFullYear()} — All rights reserved.</p>
-          {site.showThemePicker && <ThemePicker />}
+          <p class="text-muted-foreground mt-2">© {new Date().getFullYear()} — {t(lang, "footer.rights")}</p>
+          {site.showThemePicker && <ThemePicker label={t(lang, "footer.theme")} />}
+          {i18n.switchInFooter && <LangSwitch lang={lang} variant="full" label={t(lang, "footer.language")} />}
         </div>
         <div>
-          <p class="text-xs uppercase tracking-widest text-muted-foreground mb-3">Affiliation</p>
-          <p>{site.affiliation}</p>
-          <p class="text-muted-foreground">{site.address}</p>
+          <p class="text-xs uppercase tracking-widest text-muted-foreground mb-3">{t(lang, "footer.affiliation")}</p>
+          <p>{tr(site.affiliation, lang)}</p>
+          <p class="text-muted-foreground">{tr(site.address, lang)}</p>
         </div>
         <div>
-          <p class="text-xs uppercase tracking-widest text-muted-foreground mb-3">Elsewhere</p>
+          <p class="text-xs uppercase tracking-widest text-muted-foreground mb-3">{t(lang, "footer.elsewhere")}</p>
           <div class="flex flex-col gap-1">
             {site.links.map((l) => <a class="link-underline w-fit" href={l.href} target="_blank" rel="noreferrer">{l.label}</a>)}
-            <a class="link-underline w-fit" href={`mailto:${site.email}`}>Email</a>
+            <a class="link-underline w-fit" href={`mailto:${site.email}`}>{t(lang, "footer.email")}</a>
           </div>
         </div>
       </div>

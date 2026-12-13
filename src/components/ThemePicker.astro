@@ -4,9 +4,11 @@
  * Per nasconderlo: site.showThemePicker = false in src/config/site.ts.
  */
 import { themes } from "../config/site";
+interface Props { label?: string } // ◀ NUOVO: etichetta tradotta
+const { label = "Theme" } = Astro.props;
 ---
 <div class="mt-6">
-  <p class="text-xs uppercase tracking-widest text-muted-foreground mb-2">Theme</p>
+  <p class="text-xs uppercase tracking-widest text-muted-foreground mb-2">{label}</p>
   <div class="flex flex-wrap gap-1.5" id="theme-picker">
     {themes.map((t) => (
       <button type="button" data-set-theme={t.id}

@@ -26,10 +26,14 @@ const TYPE_LABELS: Record<string, string> = {
   techreport: "Report",
 };
 
+const ACCENTS: Record<string, string> = { "`": "\u0300", "'": "\u0301", "^": "\u0302", "~": "\u0303", '"': "\u0308" };
+
 function clean(value: string): string {
   return value
     .replace(/\\&/g, "&")
-    .replace(/\\['`^"~]\{?([a-zA-Z])\}?/g, "$1") // accenti LaTeX semplici: \'e -> e
+    // accenti LaTeX → lettere accentate: \`o -> ò, \'e -> é, \"u -> ü
+    .replace(/\\(['`^"~])\{?([a-zA-Z])\}?/g, (_, acc: string, ch: string) => ch + ACCENTS[acc])
+    .normalize("NFC")
     .replace(/[{}]/g, "")
     .replace(/\s+/g, " ")
     .trim();

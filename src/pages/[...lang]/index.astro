@@ -1,0 +1,99 @@
+---
+/** HOME: hero, aree di ricerca, news recenti, call to action. (▼ NUOVO: in due lingue) */
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import SectionTitle from "../../components/SectionTitle.astro";
+import InterestCards from "../../components/InterestCards.astro";
+import NewsFeed from "../../components/NewsFeed.astro";
+import { site } from "../../config/site";
+import { newsItems } from "../../data/news";
+import { url } from "../../lib/url";
+import { tr, langPaths, type Lang } from "../../i18n/utils";
+import { t } from "../../i18n/ui";
+
+export const getStaticPaths = () => langPaths(); // genera /  e  /it/
+const { lang } = Astro.props as { lang: Lang };
+---
+<SiteLayout lang={lang}>
+  <!-- HERO -->
+  <section class="hero-surface relative overflow-hidden rounded-3xl border border-border">
+    <div class="absolute inset-0 gradient-radial opacity-20" aria-hidden="true"></div>
+    <div class="relative grid md:grid-cols-[auto_1fr] gap-10 items-center p-10 md:p-16">
+      <img src={url(site.photo)} alt={site.name} class="size-48 md:size-64 rounded-full object-cover shadow-2xl mx-auto md:mx-0 ring-1 ring-hero-fg/20" />
+      <div>
+        <h1 class="font-serif text-6xl md:text-8xl leading-[0.95] tracking-tight">{site.name}</h1>
+        <p class="mt-4 font-mono text-sm md:text-base uppercase tracking-[0.25em] opacity-70">{tr(site.role, lang)}</p>
+        <p class="mt-6 text-lg opacity-70 max-w-xl leading-relaxed">{tr(site.affiliation, lang)}</p>
+        <div class="mt-6 flex flex-col items-start gap-3 font-mono text-xs uppercase tracking-[0.2em] opacity-60">
+          {site.heroInterests.map((i) => (
+            <span class="inline-flex items-center gap-2">
+              <span class="size-1.5 shrink-0 rounded-full bg-accent animate-pulse"></span>{tr(i, lang)}
+            </span>
+          ))}
+        </div>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={url("/research/", lang)} class="inline-flex items-center gap-2 rounded-full bg-hero-fg text-hero-ink px-6 py-3 text-sm font-medium hover:opacity-90 transition">
+            {t(lang, "home.exploreResearch")} <span aria-hidden="true">→</span>
+          </a>
+          <a href={url("/publications/", lang)} class="inline-flex items-center gap-2 rounded-full border border-hero-fg/30 px-6 py-3 text-sm font-medium hover:bg-hero-fg/10 transition">
+            {t(lang, "home.seePublications")}
+          </a>
+        </div>
+      </div>
+    </div>
+    <!-- bio sotto foto e bottoni (testi in site.heroBio) -->
+    <div class="hero-bio relative border-t border-hero-fg/15 px-10 md:px-16 py-10 flex flex-col gap-4">
+      {site.heroBio.map((p) => (
+        <p class="text-base md:text-lg leading-relaxed text-hero-fg/80 max-w-4xl" set:html={tr(p, lang)} />
+      ))}
+    </div>
+    <div class="relative border-t border-hero-fg/15 px-10 md:px-16 py-4 flex flex-wrap gap-x-10 gap-y-2">
+      {site.heroMeta.map((m) => (
+        <p class="text-xs font-mono uppercase tracking-wider opacity-60">
+          {tr(m.k, lang)} <span class="opacity-100 normal-case tracking-normal font-sans font-medium">{tr(m.v, lang)}</span>
+        </p>
+      ))}
+    </div>
+  </section>
+
+  <!-- AREE -->
+  <section class="mt-32">
+    <div class="flex items-end justify-between mb-10">
+      <SectionTitle kicker={t(lang, "home.areasKicker")} title={t(lang, "home.areasTitle")} />
+      <a href={url("/research/", lang)} class="hidden sm:inline-flex link-underline text-sm text-muted-foreground">{t(lang, "home.seeAllResearch")}</a>
+    </div>
+    <InterestCards lang={lang} />
+  </section>
+
+  <!-- NEWS -->
+  <section class="mt-32">
+    <div class="grid lg:grid-cols-12 gap-10">
+      <div class="lg:col-span-4">
+        <SectionTitle kicker={t(lang, "home.updatesKicker")} title={t(lang, "home.updatesTitle")} />
+        <p class="mt-4 text-muted-foreground">{t(lang, "home.updatesLead")}</p>
+      </div>
+      <div class="lg:col-span-8">
+        <NewsFeed items={newsItems.slice(0, 4)} lang={lang} />
+        <a href={url("/news/", lang)} class="mt-6 inline-flex link-underline text-sm text-muted-foreground">{t(lang, "home.newsArchive")}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="mt-32">
+    <div class="relative overflow-hidden rounded-3xl border border-border p-10 md:p-16">
+      <div class="absolute inset-0 gradient-radial opacity-25" aria-hidden="true"></div>
+      <div class="relative grid md:grid-cols-[1fr_auto] gap-8 items-end">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground mb-4">— {t(lang, "home.ctaKicker")}</p>
+          <h2 class="font-serif text-4xl md:text-6xl leading-tight">
+            {tr(site.cta.title, lang)} <span class="italic gradient-text">{tr(site.cta.highlight, lang)}</span>
+          </h2>
+          <p class="mt-4 text-muted-foreground max-w-xl">{tr(site.cta.text, lang)}</p>
+        </div>
+        <a href={`mailto:${site.email}`} class="inline-flex items-center gap-2 rounded-full bg-foreground text-background px-6 py-4 text-sm font-medium hover:opacity-90 transition w-fit">
+          {site.email} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

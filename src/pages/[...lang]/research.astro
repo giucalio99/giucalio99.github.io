@@ -1,0 +1,60 @@
+---
+/** RESEARCH: una sezione per area (src/data/research.ts) + progetti. (▼ NUOVO: in due lingue) */
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import SectionTitle from "../../components/SectionTitle.astro";
+import { researchAreas, projects } from "../../data/research";
+import { url } from "../../lib/url";
+import { tr, langPaths, type Lang } from "../../i18n/utils";
+import { t } from "../../i18n/ui";
+
+export const getStaticPaths = () => langPaths();
+const { lang } = Astro.props as { lang: Lang };
+---
+<SiteLayout title={t(lang, "research.title")} lang={lang}>
+  <PageHeader eyebrow={t(lang, "research.title")} title={t(lang, "research.title")} lead={t(lang, "research.lead")} />
+
+  <!-- indice delle aree -->
+  <div class="flex flex-wrap gap-2 mb-20">
+    {researchAreas.map((a, i) => (
+      <a href={`#${a.id}`} class="rounded-full border border-border px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:border-primary/50 transition">
+        <span class="font-mono text-xs mr-2">0{i + 1}</span>{tr(a.title, lang)}
+      </a>
+    ))}
+  </div>
+
+  <div class="flex flex-col gap-24">
+    {researchAreas.map((a, i) => (
+      <section id={a.id} class="scroll-mt-24 grid md:grid-cols-2 gap-10 items-center">
+        <div class:list={[i % 2 === 1 && "md:order-2"]}>
+          {a.image ? (
+            <img src={url(a.image)} alt="" loading="lazy" class="w-full rounded-3xl border border-border object-cover aspect-[4/3]" />
+          ) : (
+            <div class="w-full aspect-[4/3] rounded-3xl border border-border gradient-radial opacity-60 flex items-center justify-center">
+              <span class="font-mono text-xs uppercase tracking-widest text-foreground/70">{t(lang, "research.imageTodo")}</span>
+            </div>
+          )}
+        </div>
+        <div>
+          <p class="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">0{i + 1} · {tr(a.tag, lang)}</p>
+          <h2 class="mt-4 font-serif text-3xl md:text-4xl leading-tight">{tr(a.title, lang)}</h2>
+          {a.body.map((p) => <p class="mt-4 text-muted-foreground leading-relaxed">{tr(p, lang)}</p>)}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  {projects.length > 0 && (
+    <section class="mt-32">
+      <SectionTitle kicker={t(lang, "research.projectsKicker")} title={t(lang, "research.projectsTitle")} />
+      <div class="mt-10 grid md:grid-cols-2 gap-5">
+        {projects.map((p) => (
+          <a href={p.href} target="_blank" rel="noreferrer" class="card-hover rounded-2xl border border-border bg-card p-6 block">
+            <h3 class="font-serif text-2xl">{tr(p.name, lang)}</h3>
+            <p class="mt-2 text-sm text-muted-foreground">{tr(p.description, lang)}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</SiteLayout>

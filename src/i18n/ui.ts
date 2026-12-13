@@ -1,0 +1,150 @@
+/**
+ * ▼▼▼ FILE NUOVO ▼▼▼
+ * PAROLE FISSE DELL'INTERFACCIA (menu, bottoni, titoli delle pagine…)
+ * Per cambiare una traduzione modifica il testo qui sotto.
+ * Per aggiungere una parola: aggiungi la chiave in `en` E in `it`,
+ * poi usala con t(lang, "chiave").
+ */
+import type { Lang } from "./utils";
+
+const en = {
+  // menu
+  "nav.home": "Home",
+  "nav.research": "Research",
+  "nav.publications": "Publications",
+  "nav.teaching": "Teaching",
+  "nav.news": "News",
+  "nav.contact": "Contact",
+  "nav.cv": "CV",
+  "header.getInTouch": "Get in touch",
+  // footer
+  "footer.rights": "All rights reserved.",
+  "footer.affiliation": "Affiliation",
+  "footer.elsewhere": "Elsewhere",
+  "footer.email": "Email",
+  "footer.theme": "Theme",
+  "footer.language": "Language",
+  // home
+  "home.exploreResearch": "Explore research",
+  "home.seePublications": "See publications",
+  "home.areasKicker": "Areas",
+  "home.areasTitle": "What I work on",
+  "home.seeAllResearch": "See all research →",
+  "home.readMore": "Read more →",
+  "home.updatesKicker": "Updates",
+  "home.updatesTitle": "Recent activity",
+  "home.updatesLead": "Papers, talks, visits and other news.",
+  "home.newsArchive": "View news archive →",
+  "home.ctaKicker": "Let's talk",
+  // research
+  "research.title": "Research",
+  "research.lead": "TODO: one sentence summarising the common thread of your research.",
+  "research.imageTodo": "TODO: image",
+  "research.projectsKicker": "Projects",
+  "research.projectsTitle": "Projects & collaborations",
+  // publications
+  "pubs.kicker": "Publications",
+  "pubs.work": "work",
+  "pubs.works": "works",
+  "pubs.entry": "entry",
+  "pubs.entries": "entries",
+  "pubs.searchLabel": "Search publications",
+  "pubs.searchPlaceholder": "Search by title, author, journal or year…",
+  "pubs.filterLabel": "Filter by keyword",
+  "pubs.all": "All",
+  "pubs.noResults": "No publications match your search.",
+  "pubs.link": "Link",
+  // teaching
+  "teaching.title": "Teaching",
+  "teaching.lead": "List of courses I have taught or assisted.",
+  "teaching.supervisionKicker": "Supervision",
+  "teaching.thesesTitle": "Theses",
+  // news
+  "news.kicker": "Updates",
+  "news.title": "News",
+  "news.lead": "Papers, talks, visits and other updates.",
+  "news.cat.Paper": "Paper",
+  "news.cat.Talk": "Talk",
+  "news.cat.Visit": "Visit",
+  "news.cat.Award": "Award",
+  "news.cat.Teaching": "Teaching",
+  "news.cat.Other": "Other",
+  // contact
+  "contact.kicker": "Contact",
+  "contact.title": "Get in touch",
+  "contact.lead": "Feel free to reach out about projects, thesis work, and collaborations.",
+  "contact.email": "Email",
+  "contact.office": "Office",
+  "contact.cv": "Curriculum Vitae (PDF)",
+};
+
+export type UIKey = keyof typeof en;
+
+const it: Record<UIKey, string> = {
+  "nav.home": "Home",
+  "nav.research": "Ricerca",
+  "nav.publications": "Pubblicazioni",
+  "nav.teaching": "Didattica",
+  "nav.news": "News",
+  "nav.contact": "Contatti",
+  "nav.cv": "CV",
+  "header.getInTouch": "Contattami",
+  "footer.rights": "Tutti i diritti riservati.",
+  "footer.affiliation": "Affiliazione",
+  "footer.elsewhere": "Altrove",
+  "footer.email": "Email",
+  "footer.theme": "Tema",
+  "footer.language": "Lingua",
+  "home.exploreResearch": "Scopri la ricerca",
+  "home.seePublications": "Vedi le pubblicazioni",
+  "home.areasKicker": "Aree",
+  "home.areasTitle": "Di cosa mi occupo",
+  "home.seeAllResearch": "Tutta la ricerca →",
+  "home.readMore": "Approfondisci →",
+  "home.updatesKicker": "Aggiornamenti",
+  "home.updatesTitle": "Attività recenti",
+  "home.updatesLead": "Articoli, seminari, visite e altre novità.",
+  "home.newsArchive": "Archivio news →",
+  "home.ctaKicker": "Parliamone",
+  "research.title": "Ricerca",
+  "research.lead": "TODO: una frase che riassume il filo comune della tua ricerca.",
+  "research.imageTodo": "TODO: immagine",
+  "research.projectsKicker": "Progetti",
+  "research.projectsTitle": "Progetti e collaborazioni",
+  "pubs.kicker": "Pubblicazioni",
+  "pubs.work": "lavoro",
+  "pubs.works": "lavori",
+  "pubs.entry": "voce",
+  "pubs.entries": "voci",
+  "pubs.searchLabel": "Cerca nelle pubblicazioni",
+  "pubs.searchPlaceholder": "Cerca per titolo, autore, rivista o anno…",
+  "pubs.filterLabel": "Filtra per keyword",
+  "pubs.all": "Tutte",
+  "pubs.noResults": "Nessuna pubblicazione corrisponde alla ricerca.",
+  "pubs.link": "Link",
+  "teaching.title": "Didattica",
+  "teaching.lead": "Corsi in cui ho insegnato o fatto da esercitatore.",
+  "teaching.supervisionKicker": "Supervisione",
+  "teaching.thesesTitle": "Tesi",
+  "news.kicker": "Aggiornamenti",
+  "news.title": "News",
+  "news.lead": "Articoli, seminari, visite e altre novità.",
+  "news.cat.Paper": "Articolo",
+  "news.cat.Talk": "Seminario",
+  "news.cat.Visit": "Visita",
+  "news.cat.Award": "Premio",
+  "news.cat.Teaching": "Didattica",
+  "news.cat.Other": "Altro",
+  "contact.kicker": "Contatti",
+  "contact.title": "Contattami",
+  "contact.lead": "Scrivimi pure per progetti, tesi e collaborazioni.",
+  "contact.email": "Email",
+  "contact.office": "Ufficio",
+  "contact.cv": "Curriculum Vitae (PDF)",
+};
+
+const dict = { en, it };
+
+export function t(lang: Lang, key: UIKey): string {
+  return dict[lang][key] ?? en[key];
+}

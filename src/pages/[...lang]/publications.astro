@@ -1,5 +1,6 @@
 ---
 /**
+ * PUBLICATIONS (▼ NUOVO: in due lingue; le pubblicazioni restano in lingua originale)
  * - Le pubblicazioni sono lette da src/data/publications.bib.
  * - Il riquadro in alto (titolo, testo, immagine facoltativa) si configura in
  *   src/config/site.ts → publications.
@@ -7,29 +8,40 @@
  *   (campo `keyword` in src/data/research.ts). Cliccandole si filtra la lista.
  * - La ricerca cerca in titolo, autori, rivista e anno.
  */
-import SiteLayout from "../layouts/SiteLayout.astro";
-import { parseBibtex } from "../lib/bibtex";
-import { site } from "../config/site";
-import { researchAreas } from "../data/research";
-import { url } from "../lib/url";
-import bib from "../data/publications.bib?raw";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { parseBibtex } from "../../lib/bibtex";
+import { site } from "../../config/site";
+import { researchAreas } from "../../data/research";
+import { url } from "../../lib/url";
+import { tr, langPaths, type Lang } from "../../i18n/utils";
+import { t } from "../../i18n/ui";
+import bib from "../../data/publications.bib?raw";
+
+export const getStaticPaths = () => langPaths();
+const { lang } = Astro.props as { lang: Lang };
 
 const pubs = parseBibtex(bib);
 const years = [...new Set(pubs.map((p) => p.year))];
 // il tuo cognome viene evidenziato nella lista autori
-const surname = site.name.split(" ").at(-1)!;
+// (il confronto ignora maiuscole e accenti: "Caliò" = "Calio")
+const plain = (x: string) => x.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const surname = plain(site.name.split(" ").at(-1)!);
 
 // keyword → etichetta (tag dell'area di ricerca). Keyword sconosciute: mostrate così come sono.
-const labelOf = (k: string) => researchAreas.find((a) => a.keyword.toLowerCase() === k)?.tag ?? k;
+const labelOf = (k: string) => { const tag = researchAreas.find((a) => a.keyword.toLowerCase() === k)?.tag; return tag ? tr(tag, lang) : k; };
 // filtri nel riquadro: solo le aree usate da almeno una pubblicazione, nell'ordine di research.ts
 const filters = researchAreas
-  .map((a) => ({ key: a.keyword.toLowerCase(), label: a.tag, count: pubs.filter((p) => p.keywords.includes(a.keyword.toLowerCase())).length }))
+  .map((a) => ({ key: a.keyword.toLowerCase(), label: tr(a.tag, lang), count: pubs.filter((p) => p.keywords.includes(a.keyword.toLowerCase())).length }))
   .filter((f) => f.count > 0);
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const { title, lead, image } = site.publications;
+const title = tr(site.publications.title, lang);
+const lead = tr(site.publications.lead, lang);
+const image = site.publications.image;
+// parole usate dallo script (singolare/plurale nella lingua della pagina)
+const words = { work: t(lang, "pubs.work"), works: t(lang, "pubs.works"), entry: t(lang, "pubs.entry"), entries: t(lang, "pubs.entries") };
 ---
-<SiteLayout title="Publications">
+<SiteLayout title={t(lang, "pubs.kicker")} lang={lang}>
   <!-- RIQUADRO: etichetta, titolo, conteggio, ricerca, filtri keyword -->
   <section class="relative overflow-hidden rounded-3xl border border-border bg-card p-8 md:p-14 mb-16 shadow-2xl">
     {image && (
@@ -44,23 +56,23 @@ const { title, lead, image } = site.publications;
     <div class="relative z-10 max-w-2xl">
       <div class="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-primary mb-4">
         <span class="size-1.5 rounded-full bg-primary animate-pulse"></span>
-        <span>Publications</span>
-        <span class="text-muted-foreground">· <span id="pub-count">{plural(pubs.length, "work", "works")}</span></span>
+        <span>{t(lang, "pubs.kicker")}</span>
+        <span class="text-muted-foreground">· <span id="pub-count">{plural(pubs.length, words.work, words.works)}</span></span>
       </div>
 
       <h1 class="font-serif text-4xl md:text-5xl tracking-tight">{title}</h1>
       <p class="mt-4 text-base text-muted-foreground leading-relaxed">{lead}</p>
 
       <div class="mt-6">
-        <label for="pub-search" class="sr-only">Search publications</label>
+        <label for="pub-search" class="sr-only">{t(lang, "pubs.searchLabel")}</label>
         <input id="pub-search" type="search" autocomplete="off"
-          placeholder="Search by title, author, journal or year…"
+          placeholder={t(lang, "pubs.searchPlaceholder")}
           class="w-full rounded-full border border-border bg-background/60 px-5 py-3 text-sm text-foreground placeholder:text-muted-foreground backdrop-blur focus:outline-none focus:ring-2 focus:ring-primary/60" />
       </div>
 
       {filters.length > 0 && (
-        <div class="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter by keyword">
-          <button type="button" data-filter="" aria-pressed="true" class="kw-chip">All</button>
+        <div class="mt-5 flex flex-wrap gap-2" role="group" aria-label={t(lang, "pubs.filterLabel")}>
+          <button type="button" data-filter="" aria-pressed="true" class="kw-chip">{t(lang, "pubs.all")}</button>
           {filters.map((f) => (
             <button type="button" data-filter={f.key} aria-pressed="false" class="kw-chip">
               {f.label} <span class="opacity-60">· {f.count}</span>
@@ -72,14 +84,14 @@ const { title, lead, image } = site.publications;
   </section>
 
   <!-- LISTA per anno -->
-  <div class="flex flex-col gap-16" id="pub-list">
+  <div class="flex flex-col gap-16" id="pub-list" data-words={JSON.stringify(words)}>
     {years.map((year) => {
       const items = pubs.filter((p) => p.year === year);
       return (
         <section class="pub-year" data-year={year}>
           <div class="flex items-baseline gap-4 mb-6">
             <h2 class="font-serif text-6xl gradient-text">{year}</h2>
-            <span class="year-count font-mono text-xs text-muted-foreground">{plural(items.length, "entry", "entries")}</span>
+            <span class="year-count font-mono text-xs text-muted-foreground">{plural(items.length, words.entry, words.entries)}</span>
           </div>
           <ol class="flex flex-col gap-4">
             {items.map((p) => (
@@ -91,7 +103,7 @@ const { title, lead, image } = site.publications;
                 <p class="mt-2 text-sm text-muted-foreground">
                   {p.authors.map((a, i) => (
                     <>
-                      <span class:list={[a.includes(surname) && "text-foreground font-medium underline decoration-primary/60 underline-offset-4"]}>{a}</span>{i < p.authors.length - 1 && ", "}
+                      <span class:list={[plain(a).includes(surname) && "text-foreground font-medium underline decoration-primary/60 underline-offset-4"]}>{a}</span>{i < p.authors.length - 1 && ", "}
                     </>
                   ))}
                 </p>
@@ -102,7 +114,7 @@ const { title, lead, image } = site.publications;
                   ))}
                   {p.url && (
                     <a href={p.url} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1 rounded-full border border-primary/40 text-primary px-3 py-1 text-xs font-medium hover:bg-primary/10 transition">
-                      {p.doi ? "DOI" : "Link"} ↗
+                      {p.doi ? "DOI" : t(lang, "pubs.link")} ↗
                     </a>
                   )}
                 </div>
@@ -114,7 +126,7 @@ const { title, lead, image } = site.publications;
     })}
   </div>
 
-  <p id="pub-empty" class="hidden text-sm text-muted-foreground">No publications match your search.</p>
+  <p id="pub-empty" class="hidden text-sm text-muted-foreground">{t(lang, "pubs.noResults")}</p>
 </SiteLayout>
 
 <style is:global>
@@ -160,6 +172,7 @@ const { title, lead, image } = site.publications;
   const count = document.querySelector("#pub-count")!;
   const empty = document.querySelector("#pub-empty")!;
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const words = JSON.parse(document.querySelector<HTMLElement>("#pub-list")!.dataset.words!);
   let active = "";
 
   function apply() {
@@ -174,9 +187,9 @@ const { title, lead, image } = site.publications;
     for (const sec of years) {
       const n = sec.querySelectorAll("li.pub:not([hidden])").length;
       sec.hidden = n === 0;
-      sec.querySelector(".year-count")!.textContent = plural(n, "entry", "entries");
+      sec.querySelector(".year-count")!.textContent = plural(n, words.entry, words.entries);
     }
-    count.textContent = plural(shown, "work", "works");
+    count.textContent = plural(shown, words.work, words.works);
     empty.classList.toggle("hidden", shown > 0);
     chips.forEach((c) => c.setAttribute("aria-pressed", String((c.dataset.filter ?? "") === active)));
     tags.forEach((t) => t.classList.toggle("is-active", t.dataset.filter === active));

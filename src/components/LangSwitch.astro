@@ -1,0 +1,46 @@
+---
+/**
+ * ▼▼▼ FILE NUOVO ▼▼▼
+ * TASTO LINGUA. Due varianti:
+ *  - variant="compact": pillola "EN | IT" (header)
+ *  - variant="full":    pulsanti "English / Italiano" (footer)
+ * Sono link veri alla stessa pagina nell'altra lingua; al click la scelta
+ * viene ricordata nel browser (così il redirect automatico non scatta più).
+ * Per nasconderli: site.i18n.switchInHeader / switchInFooter in src/config/site.ts.
+ */
+import { languages, logicalPath, type Lang } from "../i18n/utils";
+import { url } from "../lib/url";
+
+interface Props { lang: Lang; variant: "compact" | "full"; label?: string }
+const { lang, variant, label } = Astro.props;
+const path = logicalPath(Astro.url.pathname);
+const langs = Object.keys(languages) as Lang[];
+---
+{variant === "compact" ? (
+  <div class="lang-switch inline-flex items-center rounded-full border border-border p-0.5 text-xs font-mono" role="group" aria-label="Language">
+    {langs.map((l) => (
+      <a href={url(path, l)} hreflang={l} lang={l} data-lang={l} aria-current={l === lang ? "true" : undefined}
+        class:list={["px-2.5 py-1 rounded-full uppercase transition", l === lang ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"]}>
+        {l}
+      </a>
+    ))}
+  </div>
+) : (
+  <div class="lang-switch mt-6">
+    {label && <p class="text-xs uppercase tracking-widest text-muted-foreground mb-2">{label}</p>}
+    <div class="flex flex-wrap gap-1.5">
+      {langs.map((l) => (
+        <a href={url(path, l)} hreflang={l} lang={l} data-lang={l} aria-current={l === lang ? "true" : undefined}
+          class:list={["rounded-full border px-3 py-1 text-xs transition", l === lang ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:text-foreground"]}>
+          {languages[l]}
+        </a>
+      ))}
+    </div>
+  </div>
+)}
+<script>
+  // ricorda la scelta del visitatore
+  document.querySelectorAll<HTMLAnchorElement>(".lang-switch a[data-lang]").forEach((a) =>
+    a.addEventListener("click", () => localStorage.setItem("lang", a.dataset.lang!)),
+  );
+</script>

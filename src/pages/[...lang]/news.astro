@@ -1,0 +1,16 @@
+---
+/** NEWS: archivio completo (src/data/news.ts). (▼ NUOVO: in due lingue) */
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import NewsFeed from "../../components/NewsFeed.astro";
+import { newsItems } from "../../data/news";
+import { langPaths, type Lang } from "../../i18n/utils";
+import { t } from "../../i18n/ui";
+
+export const getStaticPaths = () => langPaths();
+const { lang } = Astro.props as { lang: Lang };
+---
+<SiteLayout title={t(lang, "news.title")} lang={lang}>
+  <PageHeader eyebrow={t(lang, "news.kicker")} title={t(lang, "news.title")} lead={t(lang, "news.lead")} />
+  <NewsFeed items={newsItems} lang={lang} />
+</SiteLayout>
