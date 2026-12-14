@@ -15,7 +15,7 @@ export const getStaticPaths = () => langPaths();
 const { lang } = Astro.props as { lang: Lang };
 ---
 <SiteLayout title={t(lang, "teaching.title")} lang={lang}>
-  <PageHeader eyebrow={t(lang, "teaching.title")} title={t(lang, "teaching.title")} lead={t(lang, "teaching.lead")} />
+  <PageHeader eyebrow={t(lang, "teaching.kicker")} title={t(lang, "teaching.title")} lead={t(lang, "teaching.lead")} />
 
   <ul class="flex flex-col gap-4">
     {courses.map((c) => (

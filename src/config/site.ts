@@ -52,7 +52,7 @@ export const site = {
   ],
 
   // --- Home: hero -----------------------------------------------
-  photo: "images/profile-placeholder.svg", // dentro /public
+  photo: "images/HomeImage.jpeg", // dentro /public
   heroInterests: [
     { en: "Ionic Propulsion in Atmosphere", it: "Propulsione ionica in atmosfera" },
     { en: "Numerical Methods and Models for Low Temperature Plasmas", it: "Metodi numerici e modelli per plasmi a bassa temperatura" },

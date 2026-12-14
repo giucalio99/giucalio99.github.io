@@ -10,7 +10,7 @@ import type { Localized } from "../i18n/utils";
 export interface NewsItem {
   date: Localized; // testo libero, es. { en: "March 2026", it: "Marzo 2026" }
   year: string;
-  category: "Paper" | "Talk" | "Visit" | "Award" | "Teaching" | "Other";
+  category: "Paper" | "Preprint" | "Talk" | "Visit" | "Award" | "Teaching" | "Other";
   title: Localized;
   summary: Localized;
   venue?: Localized;
@@ -61,7 +61,7 @@ export const newsItems: NewsItem[] = [
   {
     date: { en: "October 2026", it: "Ottobre 2026" },
     year: "2026",
-    category: "Paper",
+    category: "Preprint",
     title: "A Macroscopic Model of Bipolar Corona "
       + "Discharges for Ionic Thrusters Simulation",
     venue: { en: "arXiv preprint", it: "Preprint arXiv" },
@@ -198,6 +198,30 @@ export const newsItems: NewsItem[] = [
         + "uploads/2026/07/2026-05-21_Calio.pdf",
     },
   },
+    {
+    date: {
+      en: "January-April 2026",
+      it: "Gennaio-Aprile 2026",
+    },
+    year: "2026",
+    category: "Visit",
+    title: {
+      en: "Research visit at CNRS-IMFT, Toulouse",
+      it: "Periodo di ricerca al CNRS-IMFT, Tolosa",
+    },
+    venue: "Institut de Mécanique des Fluides "
+      + "de Toulouse (CNRS-IMFT)",
+    summary: {
+      en: "I spent a research visit at the Institut "
+        + "de Mécanique des Fluides de Toulouse "
+        + "(CNRS-IMFT), working with Franck "
+        + "Plouraboué.",
+      it: "Ho trascorso un periodo di ricerca "
+        + "all'Institut de Mécanique des Fluides de "
+        + "Toulouse (CNRS-IMFT), lavorando con Franck "
+        + "Plouraboué.",
+    },
+  },
   {
     date: { en: "November 2025", it: "Novembre 2025" },
     year: "2025",
@@ -229,6 +253,55 @@ export const newsItems: NewsItem[] = [
         + "iprop-project-a4377129b_the-european-iprop-"
         + "project-has-reached-the-ugcPost-"
         + "7398662877102014464-rBah",
+    },
+  },
+    {
+    date: {
+      en: "June-July 2025",
+      it: "Giugno-Luglio 2025",
+    },
+    year: "2025",
+    category: "Talk",
+    title: {
+      en: "A Parallel Finite Element Solver for "
+        + "the Simulations of Ionic Thrusters",
+      it: "A Parallel Finite Element Solver for "
+        + "the Simulations of Ionic Thrusters",
+    },
+    venue: "EUCASS 2025, Rome",
+    summary: {
+      en: "I presented a parallel finite element "
+        + "solver, built on the deal.II library, for "
+        + "the simulation of ionic thrusters. It "
+        + "solves the stationary corona problem, "
+        + "one-way coupled to the incompressible "
+        + "Navier-Stokes equations, with a control "
+        + "volume finite element method for charge "
+        + "conservation. Ion generation is modeled "
+        + "through a boundary condition at the "
+        + "emitters. The solver is validated against "
+        + "the literature and shows the non-stationary "
+        + "nature of the airflow.",
+      it: "Ho presentato un solutore parallelo agli "
+        + "elementi finiti, basato sulla libreria "
+        + "deal.II, per la simulazione dei propulsori "
+        + "ionici. Risolve il problema corona "
+        + "stazionario, accoppiato in un solo verso "
+        + "alle equazioni di Navier-Stokes "
+        + "incomprimibili, con un metodo agli elementi "
+        + "finiti a volumi di controllo per la "
+        + "conservazione della carica. La generazione "
+        + "di ioni è modellata con una condizione al "
+        + "contorno sugli emettitori. Il solutore è "
+        + "validato con la letteratura e mostra la "
+        + "natura non stazionaria del flusso d'aria.",
+    },
+    link: {
+      label: {
+        en: "Conference paper",
+        it: "Contributo in atti di convegno",
+      },
+      href: "https://www.eucass.eu/doi/EUCASS2025-683.pdf",
     },
   },
   {
@@ -269,6 +342,47 @@ export const newsItems: NewsItem[] = [
       href: "https://www.linkedin.com/posts/"
         + "iprop-project-a4377129b_iprop-innovation-"
         + "ionicpropulsion-share-7267903422434058242-8FpU",
+    },
+  },
+  {
+    date: { en: "June 2024", it: "Giugno 2024" },
+    year: "2024",
+    category: "Talk",
+    title: {
+      en: "Modeling of Ionic Thrusters in Atmosphere",
+      it: "Modeling of Ionic Thrusters in Atmosphere",
+    },
+    venue: "MOX Seminars, Politecnico di Milano",
+    summary: {
+      en: "Electrohydrodynamic (EHD) thrusters have no "
+        + "moving parts, offering long operation times, "
+        + "low maintenance and low pollution for airships "
+        + "and aircraft. To support their design, I "
+        + "present a self-consistent 1D fluid model, "
+        + "based on the Local Field Approximation, of "
+        + "the non-thermal plasma in an axisymmetric "
+        + "DC discharge, with focus on the ionization "
+        + "region and boundary conditions. The solver "
+        + "is implemented in MATLAB.",
+      it: "I propulsori elettroidrodinamici (EHD) non "
+        + "hanno parti mobili e garantiscono lunga "
+        + "durata, bassa manutenzione e basso impatto "
+        + "ambientale per dirigibili e velivoli. Per "
+        + "supportarne la progettazione, presento un "
+        + "modello fluido 1D autoconsistente, basato "
+        + "sulla Local Field Approximation, del plasma "
+        + "non termico in una scarica DC assialsimmetrica, "
+        + "con attenzione alla regione di ionizzazione "
+        + "e alle condizioni al contorno. Il solutore "
+        + "è implementato in MATLAB.",
+    },
+    link: {
+      label: {
+        en: "Event page",
+        it: "Pagina dell'evento",
+      },
+      href: "https://mox.polimi.it/mox-colloquia-seminars-"
+        + "list/mox-seminars/?id_evento=2450",
     },
   },
   {
