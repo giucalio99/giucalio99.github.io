@@ -72,12 +72,17 @@ const isVideo = (p?: string) => !!p && /\.mp4$/i.test(p);
   {projects.length > 0 && (
     <section class="mt-32">
       <SectionTitle kicker={t(lang, "research.projectsKicker")} title={t(lang, "research.projectsTitle")} />
-      <div class="mt-10 grid md:grid-cols-2 gap-5">
+      <div class="mt-10 flex flex-col gap-6">
         {projects.map((p) => (
           <a href={p.href} target="_blank" rel="noreferrer" class="card-hover rounded-2xl border border-border bg-card p-6 block">
             <div class="flex items-start gap-4">
               {p.logo && (
-                <img src={url(p.logo)} alt="" loading="lazy" class="h-60 w-60 shrink-0 object-contain" />
+                <img src={url(p.logo)} 
+                alt="" 
+                loading="lazy" 
+                class="w-48 sm:w-58 h-auto shrink-0
+         object-contain self-center"
+               />
               )}
               <div>
                 <h3 class="font-serif text-2xl">{tr(p.name, lang)}</h3>
